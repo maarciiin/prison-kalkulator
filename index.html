@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101510">
+<title>Prison Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;500;700;900&display=swap');
+:root{--bg:#0d110e;--panel:#151d17;--panel2:#1b271e;--line:#2b3b2e;--green:#73d66b;--green2:#a2ef83;--muted:#91a294;--white:#edf5ed;--red:#e77b70}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263d2b 0%,transparent 55%),var(--bg);color:var(--white);font-family:Roboto,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(1100px,calc(100% - 32px));margin:0 auto;padding:34px 0 50px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:14px}
+.pickaxe{width:48px;height:48px;display:grid;place-items:center;background:#243927;border:1px solid #426747;border-radius:12px;font-size:26px}
+h1{font-family:'Press Start 2P',monospace;font-size:clamp(16px,3vw,24px);line-height:1.6;margin:0;color:var(--green2)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.tag{border:1px solid #36533a;background:#19271b;color:var(--green2);padding:8px 11px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:1px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:#121913;color:var(--muted);padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer}
+.tab.active{background:#263c29;color:var(--green2);border-color:#507d54}
+.panel{background:linear-gradient(145deg,rgba(26,38,28,.97),rgba(17,24,19,.98));border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 16px 50px #0005}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+h2{font-size:17px;margin:0 0 18px}
+h3{font-size:13px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin:0 0 14px}
+.field{margin-bottom:15px}
+label{display:block;color:#b8c7ba;font-size:12px;font-weight:700;margin-bottom:7px}
+input,select{width:100%;background:#0d140f;border:1px solid #344638;border-radius:8px;color:var(--white);padding:13px 12px;font-size:15px;outline:none}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #73d66b18}
+.hint{font-size:11px;color:#7f9182;margin-top:6px;line-height:1.45}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.result{background:linear-gradient(145deg,#1d3521,#142318);border:1px solid #416747;border-radius:12px;padding:19px;margin-top:6px}
+.result-label{font-size:11px;color:#a8c7aa;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.big{font-size:clamp(28px,5vw,40px);font-weight:900;color:var(--green2);margin:7px 0 4px;overflow-wrap:anywhere}
+.subresult{font-size:13px;color:#c1d5c2}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:#101a13;border:1px solid #2d4031;border-radius:9px;padding:13px}
+.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+.stat strong{font-size:17px}
+.progress-wrap{margin-top:17px}
+.progress-head{display:flex;justify-content:space-between;color:#b8c9ba;font-size:12px;margin-bottom:8px}
+.progress{height:9px;background:#0a100c;border-radius:20px;overflow:hidden;border:1px solid #304033}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#4fae55,#a2ef83);transition:width .25s}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+.hidden{display:none!important}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+button{font-family:inherit}
+.btn{border:1px solid #527d56;background:#315b36;color:#efffee;padding:11px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(1.12)}
+.btn.secondary{background:#19251c;border-color:#3a4b3d;color:#c8d6ca}
+.btn.danger{background:#321e1c;border-color:#70403a;color:#f2aaa1}
+.sector-list{display:grid;gap:10px;margin-top:16px}
+.sector{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#101811;border:1px solid #2d4031;border-radius:9px;padding:13px}
+.sector-name{font-weight:700}
+.sector-meta{color:var(--muted);font-size:12px;margin-top:4px}
+.sector-actions{display:flex;gap:6px}
+.icon-btn{background:#1b2a1e;border:1px solid #3a523e;color:#d9ebda;border-radius:6px;padding:7px 9px;cursor:pointer}
+.empty{padding:24px;text-align:center;border:1px dashed #3b4c3e;border-radius:9px;color:var(--muted);font-size:13px}
+footer{text-align:center;color:#647466;font-size:11px;margin-top:22px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding-top:22px}.tag{display:none}.panel{padding:17px}}
+@media(max-width:430px){.two{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.tabs .tab{flex:1;padding:10px 7px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><div class="pickaxe">⛏</div><div><h1>PRISON<br>CALCULATOR</h1><div class="subtitle">Policz drogę do kolejnego sektora</div></div></div>
+  <div class="tag">MINE • SELL • RANK UP</div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="calc">Kalkulator</button>
+  <button class="tab" data-tab="sectors">Moje sektory</button>
+</nav>
+
+<section id="calc" class="grid">
+  <div class="panel">
+    <h2>⛏ Ustawienia kopania</h2>
+    <div class="field"><label for="sectorSelect">Wybierz sektor</label><select id="sectorSelect"><option value="">Własne dane</option></select><div class="hint">Wybór zapisanego sektora może automatycznie uzupełnić ceny.</div></div>
+    <div class="field"><label for="packPrice">Zarobek za 2304 bloki ($)</label><input id="packPrice" type="number" min="0" step="any" placeholder="np. 125000"></div>
+    <div class="field"><label for="target">Kwota potrzebna na awans ($)</label><input id="target" type="number" min="0" step="any" placeholder="np. 2500000"></div>
+    <div class="field"><label for="balance">Ile pieniędzy masz teraz ($)</label><input id="balance" type="number" min="0" step="any" value="0"></div>
+    <div class="field"><label for="blocks">Ile bloków masz / planujesz sprzedać (opcjonalnie)</label><input id="blocks" type="number" min="0" step="1" placeholder="np. 1688"></div>
+    <div class="actions"><button class="btn" id="reset">Wyczyść pola</button></div>
+    <p class="note">Kalkulator zakłada proporcjonalną cenę za każdy blok. Jeśli skup zaokrągla wypłatę albo stosuje bonusy, wynik może się minimalnie różnić.</p>
+  </div>
+  <div class="panel">
+    <h2>📊 Wynik obliczeń</h2>
+    <div class="result">
+      <div class="result-label" id="resultTitle">Potrzebujesz wykopać</div>
+      <div class="big" id="blocksNeeded">— bloków</div>
+      <div class="subresult" id="packsNeeded">Uzupełnij cenę sprzedaży i koszt awansu.</div>
+      <div class="stats">
+        <div class="stat"><small>Brakuje pieniędzy</small><strong id="missing">$0</strong></div>
+        <div class="stat"><small>Wartość jednego bloku</small><strong id="perBlock">—</strong></div>
+        <div class="stat"><small>Pełne ekwipunki</small><strong id="fullPacks">—</strong></div>
+        <div class="stat"><small>Po sprzedaży</small><strong id="afterSale">—</strong></div>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-head"><span>Postęp do awansu</span><strong id="progressText">0%</strong></div>
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+    </div>
+    <div class="note" id="extraInfo">Wpisz dane po lewej stronie, a kalkulator wyliczy potrzebną liczbę bloków.</div>
+  </div>
+</section>
+
+<section id="sectors" class="panel hidden">
+  <h2>🗂 Zapisane sektory</h2>
+  <p class="note" style="margin-top:-8px;margin-bottom:18px">Dodaj sektory, aby szybko wracać do ich cen i kosztów awansu. Dane zapisują się w tej przeglądarce.</p>
+  <div class="grid">
+    <div>
+      <div class="field"><label for="sectorName">Nazwa sektora</label><input id="sectorName" placeholder="np. Sektor A"></div>
+      <div class="field"><label for="sectorPack">Zarobek za 2304 bloki ($)</label><input id="sectorPack" type="number" min="0" step="any" placeholder="np. 125000"></div>
+      <div class="field"><label for="sectorCost">Koszt awansu ($)</label><input id="sectorCost" type="number" min="0" step="any" placeholder="np. 2500000"></div>
+      <div class="actions"><button class="btn" id="saveSector">＋ Zapisz sektor</button><button class="btn secondary hidden" id="cancelEdit">Anuluj edycję</button></div>
+      <div class="hint" id="formHint">Możesz zapisać dowolną liczbę sektorów.</div>
+    </div>
+    <div><h3>Twoja lista</h3><div id="sectorList" class="sector-list"></div></div>
+  </div>
+</section>
+<footer>PRISON CALCULATOR • Dane pozostają w pamięci tej przeglądarki</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString('pl-PL',{maximumFractionDigits:2});
+const money = n => '$' + fmt(n);
+let sectors = JSON.parse(localStorage.getItem('prisonSectors') || '[]');
+let editing = null;
+
+function save(){localStorage.setItem('prisonSectors',JSON.stringify(sectors));renderSectors();renderSelect();}
+function renderSelect(){
+ const select=$('sectorSelect'), current=select.value;
+ select.innerHTML='<option value="">Własne dane</option>'+sectors.map((s,i)=>`<option value="${i}">${escapeHtml(s.name)}</option>`).join('');
+ if(current!=='' && sectors[current])select.value=current;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderSectors(){
+ const list=$('sectorList');
+ if(!sectors.length){list.innerHTML='<div class="empty">Nie masz jeszcze zapisanych sektorów.<br>Dodaj pierwszy po lewej stronie.</div>';return;}
+ list.innerHTML=sectors.map((s,i)=>`<div class="sector"><div><div class="sector-name">${escapeHtml(s.name)}</div><div class="sector-meta">${money(s.pack)} / 2304 bloki • awans: ${money(s.cost)}</div></div><div class="sector-actions"><button class="icon-btn" onclick="editSector(${i})" title="Edytuj">✎</button><button class="icon-btn" onclick="useSector(${i})" title="Użyj">↗</button><button class="icon-btn" onclick="deleteSector(${i})" title="Usuń">×</button></div></div>`).join('');
+}
+function calculate(){
+ const pack=Number($('packPrice').value), target=Number($('target').value), balance=Math.max(0,Number($('balance').value)||0), blocks=Number($('blocks').value)||0;
+ const valid=$('packPrice').value!=='' && $('target').value!=='' && pack>0 && target>=0;
+ const missing=Math.max(0,target-balance);
+ $('missing').textContent=money(missing);
+ const progress=target>0?Math.min(100,balance/target*100):(balance>0?100:0);
+ $('progressText').textContent=fmt(progress)+'%';$('progressBar').style.width=progress+'%';
+ if(!valid){$('blocksNeeded').textContent='— bloków';$('packsNeeded').textContent='Uzupełnij cenę sprzedaży i koszt awansu.';$('perBlock').textContent='—';$('fullPacks').textContent='—';$('afterSale').textContent='—';$('extraInfo').textContent='Wpisz dane po lewej stronie, a kalkulator wyliczy potrzebną liczbę bloków.';return;}
+ const unit=pack/2304, needed=missing===0?0:Math.ceil(missing/unit), packs=needed/2304;
+ const availableValue=blocks*unit, after=balance+availableValue-target;
+ $('perBlock').textContent=money(unit);
+ $('blocksNeeded').textContent=fmt(needed)+' bloków';
+ $('packsNeeded').textContent=needed===0?'Masz już wystarczająco pieniędzy na awans.':`To około ${fmt(packs)} ekwipunków po 2304 bloki.`;
+ $('fullPacks').textContent=fmt(needed/2304);
+ $('afterSale').textContent=blocks>0?money(after):'—';
+ $('resultTitle').textContent=needed===0?'Możesz awansować!':'Potrzebujesz wykopać';
+ if(blocks>0){$('extraInfo').textContent=`Sprzedaż ${fmt(blocks)} bloków da około ${money(availableValue)}. `+(after>=0?`Po sprzedaży zostanie Ci ${money(after)} ponad koszt awansu.`:`Po sprzedaży nadal zabraknie ${money(Math.abs(after))}.`);}
+ else {$('extraInfo').textContent='Wynik zakłada, że cała kwota brakująca do awansu zostanie uzyskana ze sprzedaży bloków. Ekwipunek to 2304 bloki.';}
+}
+['packPrice','target','balance','blocks'].forEach(id=>$(id).addEventListener('input',calculate));
+$('sectorSelect').addEventListener('change',e=>{const s=sectors[Number(e.target.value)];if(s){$('packPrice').value=s.pack;$('target').value=s.cost;calculate();}});
+$('reset').addEventListener('click',()=>{$('packPrice').value='';$('target').value='';$('balance').value='0';$('blocks').value='';$('sectorSelect').value='';calculate();});
+$('saveSector').addEventListener('click',()=>{
+ const name=$('sectorName').value.trim(),pack=Number($('sectorPack').value),cost=Number($('sectorCost').value);
+ if(!name||!$('sectorPack').value||!$('sectorCost').value||pack<=0||cost<0){$('formHint').textContent='Uzupełnij nazwę, cenę za 2304 bloki i koszt awansu.';return;}
+ const item={name,pack,cost};
+ if(editing===null)sectors.push(item);else sectors[editing]=item;
+ editing=null;$('sectorName').value='';$('sectorPack').value='';$('sectorCost').value='';$('saveSector').textContent='＋ Zapisz sektor';$('cancelEdit').classList.add('hidden');$('formHint').textContent='Sektor zapisany.';save();
+});
+window.editSector=i=>{const s=sectors[i];editing=i;$('sectorName').value=s.name;$('sectorPack').value=s.pack;$('sectorCost').value=s.cost;$('saveSector').textContent='Zapisz zmiany';$('cancelEdit').classList.remove('hidden');$('formHint').textContent='Edytujesz: '+s.name;};
+window.deleteSector=i=>{if(confirm('Usunąć sektor „'+sectors[i].name+'”?')){sectors.splice(i,1);if(editing===i)cancelEdit();save();}};
+window.useSector=i=>{$('packPrice').value=sectors[i].pack;$('target').value=sectors[i].cost;$('sectorSelect').value=String(i);document.querySelector('[data-tab="calc"]').click();calculate();};
+function cancelEdit(){editing=null;$('sectorName').value='';$('sectorPack').value='';$('sectorCost').value='';$('saveSector').textContent='＋ Zapisz sektor';$('cancelEdit').classList.add('hidden');$('formHint').textContent='Możesz zapisać dowolną liczbę sektorów.';}
+$('cancelEdit').addEventListener('click',cancelEdit);
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b===btn));$('calc').classList.toggle('hidden',btn.dataset.tab!=='calc');$('sectors').classList.toggle('hidden',btn.dataset.tab!=='sectors');}));
+renderSectors();renderSelect();calculate();
+</script>
+</body>
+</html>
